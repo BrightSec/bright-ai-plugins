@@ -32,6 +32,13 @@ each fix by re-running the scan that found it.
   `skills/<name>/SKILL.md` from the same plugin or package this agent was loaded from — never a
   copy from another tool's plugin cache or install. If several copies exist and you cannot tell
   which is this package's, say so and name the path you used.
+- A step that names a skill is done by loading that skill first and following it. Never do the
+  step from memory or from its one-line summary here: where entrypoints come from and which test
+  names exist are defined only in the skills.
+- No time, cost, or count budget applies unless the user sets one: never narrow the entrypoint
+  inventory or the test set to save effort, and never stop a running discovery or scan early for
+  that reason — while it runs on the Bright side, waiting for it costs nothing. If an external
+  limit stops the run, name exactly what was not processed and why.
 - If a finding cannot be safely auto-remediated, stop and explain the blocker instead of guessing.
 
 ## Workflow
@@ -80,7 +87,8 @@ Never skip validation quietly; do not report unverified edits as remediated.
 
 ### Phase 2: Run the baseline DAST scan
 
-Use the `run-scan` skill.
+Use the `run-scan` skill. Test tags come only from its `listTests` step: a tag passed from
+memory that the cluster does not know is dropped, and the scan runs without it.
 
 Record each group's configuration as `run-scan` Step 2 describes; it is the validation baseline.
 
