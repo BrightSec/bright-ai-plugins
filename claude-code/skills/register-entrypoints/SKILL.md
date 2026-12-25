@@ -8,8 +8,10 @@ description: Register the application's operations in Bright as entrypoints from
 Reuse the `projectId` and Repeater from `setup-repeater` and the auth map from `setup-auth`;
 Step 5 says when each is attached. Every `addEntrypoint` and `editEntrypoint` sends the real
 request to the target, so registration has side effects. With an auth object and
-`reuseSession: true` (Step 5), only the first call per auth object and Repeater logs in; later
-calls share that session, which re-authenticates on the auth object's `reauthTriggers`.
+`reuseSession: true` (Step 5), calls share one logged-in session per auth object and Repeater,
+so Bright logs in once, not on every call (again after the auth object is edited or the session
+has been idle about 30 minutes); the session re-authenticates on the auth object's
+`reauthTriggers`.
 Without a user-set time, cost, or count budget, never narrow the inventory to save effort; if an
 external limit stops the run, name every unprocessed operation and why.
 
@@ -160,9 +162,9 @@ them once each discovery completes.
 Register each operation with `addEntrypoint`: `projectId`; `request` with `method`, `url`,
 `headers` as an object of name→string array (including the content type), and `body`;
 `repeaterId` for private or local targets; and the `authObjectId` of the mechanism guarding the
-route's group, none for public routes, so a scan also tests them and JavaScript anonymously;
-and `reuseSession: true` whenever you pass an `authObjectId`. Pass it the same way on every
-`editEntrypoint` (Steps 3, 5, 6, 7). Omit it for public routes and request-carried credentials,
+route's group, with `reuseSession: true`; none for public routes, so a scan also tests them and
+JavaScript anonymously. Pass `reuseSession: true` the same way on every `editEntrypoint` that has
+an `authObjectId` (Steps 3, 5, 7); omit it for public routes and request-carried credentials,
 where it has no effect. Put a request-carried credential from `setup-auth` in the request.
 Do not register routes of a gap mechanism; the Step 7 diff lists them with `setup-auth`'s quoted
 response. `addEntrypoint` returns only `entrypointId`, not health.
@@ -192,10 +194,11 @@ Check health at these points; Step 7 reconciles the rest:
 
 **Fixing.** The auth map's rejection or no response on an authenticated route goes back to
 `setup-auth`; if its mechanism ends as a gap, delete those entrypoints. If an authenticated
-entrypoint stores that rejection while `testAuth` on its auth object passes, first repeat that
-`editEntrypoint` once with `reuseSession: false`. If it is healthy then, the auth object's
-`reauthTriggers` miss the rejection: send the mechanism back to `setup-auth` to fix them, since
-the scan would fail the same way. For any other unhealthy response, read the error in
+entrypoint stores that rejection while `testAuth` on its auth object passes, first re-send it
+once with `editEntrypoint` and `reuseSession: false` (this works for a fresh `addEntrypoint`
+too). If it is healthy then, the shared session was rejected without a new login: check the auth
+object's `reauthTriggers` against the rejection and, if they miss it, send the mechanism back to
+`setup-auth` to fix them, since the scan would fail the same way. For any other unhealthy response, read the error in
 `response.body`, fix the values or path with `editEntrypoint` (or re-register it), and check
 again — at most 3 attempts, each response quoted. Keep an entrypoint
 whose handler answered as unhealthy only after 3 failed attempts, with its status and message;

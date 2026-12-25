@@ -38,7 +38,7 @@ Before a group's main files, run a pilot file through Steps 3–5: its first-of-
 (R5) — one read, one create or update — and one per body encoding it uses. Check their health
 and fix a systemic cause first; the main files leave the pilot's operations out. After a login
 rate limit or lockout, start the pilot only once `testAuth` passes again: at most 3 calls,
-minutes apart (each logs in), then R5 Fixing.
+minutes apart (each may log in), then R5 Fixing.
 
 ### Step 3: Write the file
 
