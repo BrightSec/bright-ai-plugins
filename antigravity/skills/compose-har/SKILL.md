@@ -9,7 +9,8 @@ description: Register many routes of one credential through one archive discover
 one request-carried credential, or the public routes. `register-entrypoints` Steps 1–7
 (R1–R7 below) still govern everything except how requests reach Bright. A discovery replays
 each file entry once, in file order, through one session: one login per file. Each later
-`addEntrypoint` or `editEntrypoint` logs in again: get the values right first.
+`addEntrypoint` or `editEntrypoint` sends the request again (through one shared session with
+`reuseSession`, R5): get the values right first.
 
 ### Step 1: Choose the entries
 
@@ -110,8 +111,8 @@ run's results. Entries still missing go into a new file or through `addEntrypoin
 2. Diff the file against them by the Step 1 fingerprint, and compare matched query and body
    values: a mismatch is a corrupted upload, fixed under R5. An entry with no match was:
    - **merged** — same fingerprint as an earlier entry. Never `addEntrypoint` it: Bright would
-     log in and send it before its `409`. Count it with the duplicates merged, or, if
-     R3 calls it a distinct operation, as a gap naming the entry it collided with.
+     send it before its `409`. Count it with the duplicates merged, or, if R3 calls it a
+     distinct operation, as a gap naming the entry it collided with.
    - **dropped** — `404`, another host, the limit, no answer (R5 unreachable-target recovery), or
      a response body without `Content-Type` (try `addEntrypoint`). Fix the cause and register it
      again (a fresh sacrificial object if destructive), or record a gap with R5 evidence.
